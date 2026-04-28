@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CARLAB — Find & Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #E8261A;
+      --red-dim: rgba(232,38,26,0.15);
+      --red-glow: rgba(232,38,26,0.4);
+      --cream: #F2EDE4;
+      --cream-dim: rgba(242,237,228,0.06);
+      --cream-mid: rgba(242,237,228,0.45);
+      --bg: #0D0D0D;
+      --panel: #141414;
+      --line: rgba(242,237,228,0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 48px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 0.12em;
+      color: var(--cream);
+    }
+    .logo span { color: var(--red); }
+
+    .header-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--cream-mid);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* ── HERO STRIP ── */
+    .hero {
+      position: relative; z-index: 10;
+      padding: 60px 48px 0;
+    }
+
+    .hero-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 12vw, 140px);
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+      color: var(--cream);
+    }
+
+    .hero h1 em {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(242,237,228,0.25);
+      font-style: normal;
+    }
+
+    /* Speed lines decoration */
+    .speed-lines {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 40%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .speed-lines::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        -8deg,
+        transparent,
+        transparent 18px,
+        rgba(242,237,228,0.025) 18px,
+        rgba(242,237,228,0.025) 19px
+      );
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main {
+      position: relative; z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      margin-top: 60px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* ── SECTION BASE ── */
+    .section {
+      padding: 48px;
+      border-right: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .section:last-child { border-right: none; }
+
+    .section-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 120px;
+      color: var(--cream-dim);
+      position: absolute;
+      top: -20px; right: 24px;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::before {
+      content: '';
+      display: inline-block; width: 20px; height: 1px;
+      background: var(--red);
+    }
+
+    .section h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 0.06em;
+      color: var(--cream);
+      margin-bottom: 32px;
+    }
+
+    /* ── SEARCH INPUT ── */
+    .input-wrap {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(242,237,228,0.2);
+      color: var(--cream);
+      font-family: 'DM Mono', monospace;
+      font-size: 16px;
+      padding: 12px 0 12px 0;
+      outline: none;
+      transition: border-color 0.2s;
+      caret-color: var(--red);
+    }
+
+    .input-wrap input::placeholder { color: rgba(242,237,228,0.25); }
+    .input-wrap input:focus { border-bottom-color: var(--red); }
+
+    .input-icon {
+      position: absolute; right: 0; top: 50%;
+      transform: translateY(-50%);
+      color: var(--red);
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    /* ── CAR LIST ── */
+    #carList {
+      list-style: none;
+      margin-top: 8px;
+      max-height: 480px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--red) transparent;
+    }
+    #carList::-webkit-scrollbar { width: 3px; }
+    #carList::-webkit-scrollbar-thumb { background: var(--red); border-radius: 2px; }
+
+    #carList li {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--cream-mid);
+      cursor: default;
+      transition: color 0.15s, padding-left 0.2s;
+      position: relative;
+    }
+
+    #carList li::before {
+      content: '';
+      position: absolute; left: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 1px;
+      background: var(--red);
+      transition: width 0.2s;
+    }
+
+    #carList li:hover {
+      color: var(--cream);
+      padding-left: 16px;
+    }
+    #carList li:hover::before { width: 10px; }
+
+    .car-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: rgba(242,237,228,0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .no-results {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: rgba(242,237,228,0.2);
+      padding: 24px 0;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── PERSONALITY SECTION ── */
+    #personality-section { border-right: none; }
+
+    .car-input-row {
+      display: flex; gap: 0;
+      border: 1px solid rgba(242,237,228,0.15);
+      margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+    .car-input-row:focus-within { border-color: var(--red); }
+
+    #carInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--cream);
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      padding: 16px 20px;
+      outline: none;
+      caret-color: var(--red);
+    }
+    #carInput::placeholder { color: rgba(242,237,228,0.2); }
+
+    .btn-go {
+      background: var(--red);
+      color: var(--cream);
+      border: none;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.12em;
+      padding: 0 28px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn-go:hover { background: #ff3024; }
+    .btn-go:active { transform: scale(0.97); }
+    .btn-go:disabled {
+      background: rgba(232,38,26,0.3);
+      cursor: not-allowed;
+    }
+
+    /* ── RESULT BOX ── */
+    #result {
+      min-height: 120px;
+      background: var(--cream-dim);
+      border: 1px solid var(--line);
+      padding: 28px;
+      position: relative;
+      transition: border-color 0.3s;
+    }
+    #result.active { border-color: rgba(232,38,26,0.3); }
+
+    .result-placeholder {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: rgba(242,237,228,0.15);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .result-car-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--red);
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+
+    .result-text {
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--cream);
+    }
+
+    /* Typing cursor */
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .cursor {
+      display: inline-block; width: 2px; height: 1em;
+      background: var(--red); vertical-align: middle;
+      animation: blink 0.8s step-end infinite;
+      margin-left: 2px;
+    }
+
+    /* Loading spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 1.5px solid rgba(232,38,26,0.3);
+      border-top-color: var(--red);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px; vertical-align: middle;
+    }
+
+    /* ── PROFILE TABS ── */
+    .profile-tabs {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 20px;
+    }
+    .ptab {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: rgba(242,237,228,0.35);
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.04em;
+      border-radius: 2px;
+    }
+    .ptab:hover {
+      border-color: rgba(242,237,228,0.3);
+      color: var(--cream-mid);
+    }
+    .ptab.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: var(--cream);
+    }
+
+    /* ── SUGGESTED PILLS ── */
+    .suggestions {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 24px;
+    }
+    .pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 6px 14px;
+      border: 1px solid var(--line);
+      color: var(--cream-mid);
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+      background: transparent;
+    }
+    .pill:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-dim);
+    }
+
+    /* ── BOTTOM BAR ── */
+    footer {
+      position: relative; z-index: 10;
+      margin-top: 60px;
+      padding: 24px 48px;
+      border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-note {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: rgba(242,237,228,0.2);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .status-dot {
+      display: inline-block; width: 6px; height: 6px;
+      border-radius: 50%; background: #22c55e;
+      margin-right: 8px;
+      box-shadow: 0 0 6px #22c55e;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+    /* ── RED ACCENT LINE ── */
+    .accent-bar {
+      position: fixed; left: 0; top: 0; bottom: 0;
+      width: 3px; background: var(--red);
+      z-index: 100;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .section { animation: fadeUp 0.5s ease both; }
+    .section:nth-child(2) { animation-delay: 0.1s; }
+    header { animation: fadeUp 0.4s ease both; }
+    .hero  { animation: fadeUp 0.45s ease both; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      header { padding: 20px 24px; }
+      .hero  { padding: 40px 24px 0; }
+      .main  { grid-template-columns: 1fr; }
+      .section { padding: 36px 24px; border-right: none; border-bottom: 1px solid var(--line); }
+      footer { padding: 20px 24px; flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="accent-bar"></div>
+
+  <header>
+    <div class="logo">CAR<span>LAB</span></div>
+    <div class="header-tag">AWS · S3 · Lambda · Python</div>
+  </header>
+
+  <section class="hero">
+    <div class="speed-lines"></div>
+    <div class="hero-label">AWS Project</div>
+    <h1>FIND.<br><em>PROFILE.</em></h1>
+  </section>
+
+  <div class="main">
+
+    <!-- ══ CAR FINDER ══ -->
+    <div class="section" id="finder-section">
+      <div class="section-num">01</div>
+      <div class="section-label">Module one</div>
+      <h2>Car Finder</h2>
+
+      <div class="input-wrap">
+        <input
+          type="text"
+          id="searchBar"
+          placeholder="Search make, model, or tag (EV, Sport…)"
+          onkeyup="searchCars()"
+          autocomplete="off"
+        >
+        <span class="input-icon">⌕</span>
+      </div>
+
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--cream-mid);letter-spacing:0.12em;margin-bottom:12px;">
+        <span id="carCount"></span> VEHICLES
+      </div>
+
+      <ul id="carList"></ul>
+    </div>
+
+    <!-- ══ PERSONALITY ══ -->
+    <div class="section" id="personality-section">
+      <div class="section-num">02</div>
+      <div class="section-label">Module two</div>
+      <h2>Personality Profile</h2>
+
+      <p style="font-size:13px; color: var(--cream-mid); margin-bottom:20px; font-weight:300; line-height:1.6;">
+        Choose a profile type, enter a car, and get its personality via AWS Lambda.
+      </p>
+
+      <!-- Profile type tabs -->
+      <div class="profile-tabs">
+        <button class="ptab active" data-type="personality" onclick="selectTab(this)">Personality</button>
+        <button class="ptab" data-type="specs" onclick="selectTab(this)">Car Specs</button>
+	<button class="ptab" data-type="color" onclick="selectTab(this)">Color Availability</button>
+	<button class="ptab" data-type="mods" onclick="selectTab(this)">Modifications Availabilty</button>
+	<button class="ptab" data-type="licenseplate" onclick="selectTab(this)">License Plate Opportunity</button>
+      </div>
+
+      <div class="suggestions">
+        <button class="pill" onclick="fillCar('Porsche 911')">Porsche 911</button>
+        <button class="pill" onclick="fillCar('Tesla Model S')">Tesla Model S</button>
+        <button class="pill" onclick="fillCar('Ford Mustang')">Ford Mustang</button>
+        <button class="pill" onclick="fillCar('Lamborghini Huracán')">Huracán</button>
+        <button class="pill" onclick="fillCar('Toyota Camry')">Toyota Camry</button>
+        <button class="pill" onclick="fillCar('Jeep Wrangler')">Jeep Wrangler</button>
+        <button class="pill" onclick="fillCar('BMW M3')">BMW M3</button>
+        <button class="pill" onclick="fillCar('Bugatti Chiron')">Bugatti Chiron</button>
+      </div>
+
+      <div class="car-input-row">
+        <input
+          id="carInput"
+          placeholder="Type any car model…"
+          autocomplete="off"
+          onkeydown="if(event.key==='Enter') getPersonality()"
+        >
+        <button class="btn-go" onclick="getPersonality()" id="goBtn">PROFILE IT</button>
+      </div>
+
+      <div id="result">
+        <div class="result-placeholder">// Awaiting vehicle input…</div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="footer-note"><span class="status-dot"></span>Lambda endpoint ready</div>
+    <div class="footer-note">CARLAB v2.0 · Built on AWS</div>
+  </footer>
+
+<script>
+  /* ── CAR DATABASE ── */
+  const CARS = [
+    // Supercar / Hypercar
+    { name: 'Lamborghini Huracán EVO',     tag: 'Super' },
+    { name: 'Lamborghini Urus',            tag: 'Super SUV' },
+    { name: 'Lamborghini Aventador SVJ',   tag: 'Hypercar' },
+    { name: 'Lamborghini Revuelto',        tag: 'Hypercar' },
+    { name: 'Ferrari 488 GTB',             tag: 'Super' },
+    { name: 'Ferrari SF90 Stradale',       tag: 'Hypercar' },
+    { name: 'Ferrari Roma',                tag: 'GT' },
+    { name: 'Ferrari 296 GTB',             tag: 'Super' },
+    { name: 'Ferrari Portofino M',         tag: 'GT' },
+    { name: 'McLaren 720S',                tag: 'Super' },
+    { name: 'McLaren Artura',              tag: 'Super' },
+    { name: 'McLaren 765LT',               tag: 'Hypercar' },
+    { name: 'Bugatti Chiron',              tag: 'Hypercar' },
+    { name: 'Bugatti Veyron',              tag: 'Hypercar' },
+    { name: 'Koenigsegg Jesko',            tag: 'Hypercar' },
+    { name: 'Koenigsegg Regera',           tag: 'Hypercar' },
+    { name: 'Pagani Huayra',               tag: 'Hypercar' },
+    { name: 'Rimac Nevera',                tag: 'EV Hyper' },
+    { name: 'Aston Martin DBS',            tag: 'GT' },
+    { name: 'Aston Martin Vantage',        tag: 'Sport' },
+    { name: 'Aston Martin DB11',           tag: 'GT' },
+    { name: 'Aston Martin DBX707',         tag: 'Super SUV' },
+    // Porsche
+    { name: 'Porsche 911 Carrera',         tag: 'Sport' },
+    { name: 'Porsche 911 Carrera 4S',      tag: 'Sport' },
+    { name: 'Porsche 911 Turbo S',         tag: 'Sport' },
+    { name: 'Porsche 911 GT3 RS',          tag: 'Track' },
+    { name: 'Porsche 718 Cayman GT4',      tag: 'Track' },
+    { name: 'Porsche 718 Boxster',         tag: 'Roadster' },
+    { name: 'Porsche Taycan',              tag: 'EV' },
+    { name: 'Porsche Taycan Cross Turismo',tag: 'EV Wagon' },
+    { name: 'Porsche Cayenne Turbo',       tag: 'Sport SUV' },
+    { name: 'Porsche Macan EV',            tag: 'EV SUV' },
+    { name: 'Porsche Panamera Turbo S',    tag: 'Sport' },
+    // BMW
+    { name: 'BMW M2 Competition',          tag: 'Sport' },
+    { name: 'BMW M3 Competition',          tag: 'Sport' },
+    { name: 'BMW M4 CSL',                  tag: 'Sport' },
+    { name: 'BMW M5 CS',                   tag: 'Sport' },
+    { name: 'BMW M8 Gran Coupe',           tag: 'GT' },
+    { name: 'BMW iX M60',                  tag: 'EV SUV' },
+    { name: 'BMW i4 M50',                  tag: 'EV' },
+    { name: 'BMW 3 Series',                tag: 'Sedan' },
+    { name: 'BMW 5 Series',                tag: 'Sedan' },
+    { name: 'BMW 7 Series',                tag: 'Luxury' },
+    { name: 'BMW X5 M',                    tag: 'Sport SUV' },
+    { name: 'BMW X6 M Competition',        tag: 'Sport SUV' },
+    { name: 'BMW Z4 M40i',                 tag: 'Roadster' },
+    // Mercedes
+    { name: 'Mercedes-AMG GT 63 S',        tag: 'GT' },
+    { name: 'Mercedes-AMG C 63 S E',       tag: 'Sport' },
+    { name: 'Mercedes-AMG E 63 S',         tag: 'Sport' },
+    { name: 'Mercedes-AMG G 63',           tag: 'Off-road' },
+    { name: 'Mercedes-AMG SL 63',          tag: 'Roadster' },
+    { name: 'Mercedes EQS 580',            tag: 'EV' },
+    { name: 'Mercedes S-Class',            tag: 'Luxury' },
+    { name: 'Mercedes GLE 63 S',           tag: 'Sport SUV' },
+    { name: 'Mercedes CLA 250',            tag: 'Sedan' },
+    { name: 'Mercedes A 45 S AMG',         tag: 'Hot Hatch' },
+    // Audi
+    { name: 'Audi R8 V10 Plus',            tag: 'Super' },
+    { name: 'Audi RS3 Sedan',              tag: 'Hot Sedan' },
+    { name: 'Audi RS4 Avant',              tag: 'Wagon' },
+    { name: 'Audi RS6 Avant',              tag: 'Wagon' },
+    { name: 'Audi RS7 Sportback',          tag: 'Sport' },
+    { name: 'Audi RS e-tron GT',           tag: 'EV' },
+    { name: 'Audi Q8 RS',                  tag: 'Sport SUV' },
+    { name: 'Audi TT RS',                  tag: 'Sport' },
+    { name: 'Audi S5 Sportback',           tag: 'Sport' },
+    { name: 'Audi e-tron Sportback',       tag: 'EV SUV' },
+    // Tesla
+    { name: 'Tesla Model S',               tag: 'EV' },
+    { name: 'Tesla Model S Plaid',         tag: 'EV' },
+    { name: 'Tesla Model 3',               tag: 'EV' },
+    { name: 'Tesla Model 3 Performance',   tag: 'EV' },
+    { name: 'Tesla Model X',               tag: 'EV SUV' },
+    { name: 'Tesla Model X Plaid',         tag: 'EV SUV' },
+    { name: 'Tesla Model Y',               tag: 'EV SUV' },
+    { name: 'Tesla Cybertruck',            tag: 'EV Truck' },
+    { name: 'Tesla Roadster',              tag: 'EV Super' },
+    // Ford
+    { name: 'Ford Mustang GT',             tag: 'Muscle' },
+    { name: 'Ford Mustang Shelby GT500',   tag: 'Muscle' },
+    { name: 'Ford Mustang Mach-E GT',      tag: 'EV SUV' },
+    { name: 'Ford Mustang Dark Horse',     tag: 'Muscle' },
+    { name: 'Ford F-150 Raptor R',         tag: 'Truck' },
+    { name: 'Ford F-150 Lightning',        tag: 'EV Truck' },
+    { name: 'Ford Bronco Raptor',          tag: 'Off-road' },
+    { name: 'Ford GT',                     tag: 'Super' },
+    { name: 'Ford Focus RS',               tag: 'Hot Hatch' },
+    { name: 'Ford Explorer ST',            tag: 'SUV' },
+    // Chevrolet / GM
+    { name: 'Chevrolet Corvette C8',       tag: 'Sport' },
+    { name: 'Chevrolet Corvette Z06',      tag: 'Track' },
+    { name: 'Chevrolet Corvette E-Ray',    tag: 'Hybrid' },
+    { name: 'Chevrolet Camaro ZL1',        tag: 'Muscle' },
+    { name: 'Chevrolet Camaro SS',         tag: 'Muscle' },
+    { name: 'Chevrolet Silverado ZR2',     tag: 'Truck' },
+    { name: 'Chevrolet Blazer EV SS',      tag: 'EV SUV' },
+    { name: 'GMC Hummer EV',              tag: 'EV Truck' },
+    { name: 'Cadillac CT5-V Blackwing',    tag: 'Sport' },
+    { name: 'Cadillac Escalade-V',         tag: 'Luxury SUV' },
+    // Dodge / Ram
+    { name: 'Dodge Challenger SRT Hellcat',tag: 'Muscle' },
+    { name: 'Dodge Charger SRT Hellcat',   tag: 'Muscle' },
+    { name: 'Dodge Durango SRT 392',       tag: 'Muscle SUV' },
+    { name: 'Dodge Viper ACR',             tag: 'Track' },
+    { name: 'Ram 1500 TRX',               tag: 'Truck' },
+    { name: 'Ram 2500 Power Wagon',        tag: 'Truck' },
+    // Jeep
+    { name: 'Jeep Wrangler Rubicon 392',   tag: 'Off-road' },
+    { name: 'Jeep Gladiator Mojave',       tag: 'Off-road' },
+    { name: 'Jeep Grand Cherokee Trailhawk',tag: 'Off-road' },
+    { name: 'Jeep Wagoneer',               tag: 'Luxury SUV' },
+    // Toyota / Lexus
+    { name: 'Toyota GR Supra',             tag: 'Sport' },
+    { name: 'Toyota GR86',                 tag: 'Sport' },
+    { name: 'Toyota GR Yaris',             tag: 'Hot Hatch' },
+    { name: 'Toyota Land Cruiser 300',     tag: 'Off-road' },
+    { name: 'Toyota Tundra TRD Pro',       tag: 'Truck' },
+    { name: 'Toyota Camry TRD',            tag: 'Sedan' },
+    { name: 'Toyota RAV4 Prime',           tag: 'Hybrid SUV' },
+    { name: 'Toyota bZ4X',                 tag: 'EV SUV' },
+    { name: 'Lexus LC 500',                tag: 'GT' },
+    { name: 'Lexus LFA',                   tag: 'Super' },
+    { name: 'Lexus IS 500 F Sport',        tag: 'Sport' },
+    { name: 'Lexus RC F Track Edition',    tag: 'Track' },
+    { name: 'Lexus RZ 450e',               tag: 'EV SUV' },
+    // Honda / Acura
+    { name: 'Honda Civic Type R',          tag: 'Hot Hatch' },
+    { name: 'Honda NSX Type S',            tag: 'Super' },
+    { name: 'Honda HR-V',                  tag: 'SUV' },
+    { name: 'Honda Accord Touring',        tag: 'Sedan' },
+    { name: 'Acura Integra Type S',        tag: 'Sport' },
+    { name: 'Acura NSX',                   tag: 'Super' },
+    { name: 'Acura TLX Type S',            tag: 'Sport' },
+    { name: 'Acura MDX Type S',            tag: 'Sport SUV' },
+    // Nissan / Infiniti
+    { name: 'Nissan GT-R Nismo',           tag: 'Sport' },
+    { name: 'Nissan Z Nismo',              tag: 'Sport' },
+    { name: 'Nissan Z',                    tag: 'Sport' },
+    { name: 'Nissan Ariya',                tag: 'EV SUV' },
+    { name: 'Infiniti Q50 Red Sport',      tag: 'Sport' },
+    { name: 'Infiniti QX80',               tag: 'Luxury SUV' },
+    // Subaru / Mitsubishi
+    { name: 'Subaru WRX',                  tag: 'Rally' },
+    { name: 'Subaru WRX STI',              tag: 'Rally' },
+    { name: 'Subaru BRZ tS',               tag: 'Sport' },
+    { name: 'Subaru Outback Wilderness',   tag: 'Off-road' },
+    { name: 'Mitsubishi Lancer Evo X',     tag: 'Rally' },
+    { name: 'Mitsubishi Eclipse Cross',    tag: 'SUV' },
+    // Mazda
+    { name: 'Mazda MX-5 Miata RF',         tag: 'Roadster' },
+    { name: 'Mazda3 Turbo',                tag: 'Hot Hatch' },
+    { name: 'Mazda CX-5 Turbo',            tag: 'SUV' },
+    { name: 'Mazda CX-60',                 tag: 'SUV' },
+    { name: 'Mazda RX-7 FD',               tag: 'Sport' },
+    // Hyundai / Kia / Genesis
+    { name: 'Hyundai Ioniq 6',             tag: 'EV' },
+    { name: 'Hyundai Ioniq 5 N',           tag: 'EV Hot' },
+    { name: 'Hyundai Elantra N',           tag: 'Hot Sedan' },
+    { name: 'Hyundai i30 N',               tag: 'Hot Hatch' },
+    { name: 'Kia EV6 GT',                  tag: 'EV Hot' },
+    { name: 'Kia Stinger GT',              tag: 'Sport' },
+    { name: 'Genesis G80 Sport',           tag: 'Luxury' },
+    { name: 'Genesis GV80',                tag: 'Luxury SUV' },
+    { name: 'Genesis GV70 Sport',          tag: 'Sport SUV' },
+    { name: 'Genesis G70',                 tag: 'Sport' },
+    // Rolls-Royce / Bentley
+    { name: 'Rolls-Royce Phantom',         tag: 'Luxury' },
+    { name: 'Rolls-Royce Ghost',           tag: 'Luxury' },
+    { name: 'Rolls-Royce Wraith',          tag: 'Luxury' },
+    { name: 'Rolls-Royce Cullinan',        tag: 'Luxury SUV' },
+    { name: 'Rolls-Royce Spectre',         tag: 'EV Luxury' },
+    { name: 'Bentley Continental GT Speed',tag: 'GT' },
+    { name: 'Bentley Bentayga Speed',      tag: 'Luxury SUV' },
+    { name: 'Bentley Flying Spur',         tag: 'Luxury' },
+    // Land Rover / Range Rover
+    { name: 'Range Rover SV',              tag: 'Luxury SUV' },
+    { name: 'Range Rover Sport SVR',       tag: 'Sport SUV' },
+    { name: 'Range Rover Velar',           tag: 'SUV' },
+    { name: 'Land Rover Defender 90',      tag: 'Off-road' },
+    { name: 'Land Rover Defender 110',     tag: 'Off-road' },
+    { name: 'Land Rover Discovery SVX',    tag: 'Off-road' },
+    // Volvo / Polestar
+    { name: 'Volvo XC90 Recharge',         tag: 'Hybrid SUV' },
+    { name: 'Volvo XC40 Recharge',         tag: 'EV SUV' },
+    { name: 'Volvo S60 Polestar',          tag: 'Sport' },
+    { name: 'Polestar 2',                  tag: 'EV' },
+    { name: 'Polestar 3',                  tag: 'EV SUV' },
+    { name: 'Polestar 6',                  tag: 'EV Roadster' },
+    // Rivian / Lucid
+    { name: 'Rivian R1T',                  tag: 'EV Truck' },
+    { name: 'Rivian R1S',                  tag: 'EV SUV' },
+    { name: 'Lucid Air Grand Touring',     tag: 'EV' },
+    { name: 'Lucid Air Sapphire',          tag: 'EV Super' },
+    // Alfa Romeo / Maserati
+    { name: 'Alfa Romeo Giulia GTA',       tag: 'Sport' },
+    { name: 'Alfa Romeo Stelvio Quadrifoglio', tag: 'Sport SUV' },
+    { name: 'Alfa Romeo 4C Spider',        tag: 'Super' },
+    { name: 'Maserati GranTurismo Folgore',tag: 'EV GT' },
+    { name: 'Maserati MC20',               tag: 'Super' },
+    { name: 'Maserati Levante Trofeo',     tag: 'Sport SUV' },
+    { name: 'Maserati Ghibli Trofeo',      tag: 'Sport' },
+    // Lotus / Jaguar
+    { name: 'Lotus Emira',                 tag: 'Sport' },
+    { name: 'Lotus Eletre R',              tag: 'EV SUV' },
+    { name: 'Jaguar F-Type R',             tag: 'Sport' },
+    { name: 'Jaguar XE Project 8',         tag: 'Track' },
+    { name: 'Jaguar I-Pace',               tag: 'EV SUV' },
+    // Mini / VW
+    { name: 'MINI John Cooper Works GP',   tag: 'Hot Hatch' },
+    { name: 'Volkswagen Golf R',           tag: 'Hot Hatch' },
+    { name: 'Volkswagen ID.4 GTX',         tag: 'EV SUV' },
+    { name: 'Volkswagen Arteon R',         tag: 'Sport' },
+    // Classics / Icons
+    { name: 'Porsche 959',                 tag: 'Classic' },
+    { name: 'Ferrari F40',                 tag: 'Classic' },
+    { name: 'Ferrari F50',                 tag: 'Classic' },
+    { name: 'McLaren F1',                  tag: 'Classic' },
+    { name: 'Dodge Viper SRT-10',          tag: 'Classic' },
+    { name: 'Ford GT40',                   tag: 'Classic' },
+    { name: 'Lamborghini Countach',        tag: 'Classic' },
+    { name: 'BMW M1',                      tag: 'Classic' },
+    { name: 'De Tomaso Pantera',           tag: 'Classic' },
+    { name: 'Lancia Stratos',              tag: 'Classic' },
+  ];
+
+  /* ── RENDER CARS ── */
+  function renderCars(list) {
+    const ul = document.getElementById('carList');
+    const countEl = document.getElementById('carCount');
+    ul.innerHTML = '';
+
+    if (list.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'no-results';
+      li.textContent = '// No vehicles found';
+      ul.appendChild(li);
+      countEl.textContent = '0';
+      return;
+    }
+
+    list.forEach(car => {
+      const li = document.createElement('li');
+      li.innerHTML = `${car.name} <span class="car-tag">${car.tag}</span>`;
+      li.addEventListener('click', () => fillCar(car.name));
+      li.title = 'Click to profile this car';
+      li.style.cursor = 'pointer';
+      ul.appendChild(li);
+    });
+
+    countEl.textContent = list.length;
+  }
+
+  /* ── SEARCH ── */
+  function searchCars() {
+    const input = document.getElementById('searchBar').value.toLowerCase().trim();
+    if (!input) { renderCars(CARS); return; }
+    const filtered = CARS.filter(c =>
+      c.name.toLowerCase().includes(input) || c.tag.toLowerCase().includes(input)
+    );
+    renderCars(filtered);
+  }
+
+  // Initial render
+  renderCars(CARS);
+
+  /* ── CAR PERSONALITIES ── */
+  function getCarPersonality(car) {
+    const key = car.toLowerCase().trim();
+
+    const profiles = {
+      // ── Supercars / Hypercars ──
+      'bugatti chiron':           `Doesn't compete. Exists in a category it invented for itself. The Chiron has never once glanced sideways at a rival — there are none. Quiet confidence that only comes from knowing you are the definitive answer to every performance question. Old money energy. New money speed. No explanation required.`,
+      'bugatti veyron':           `The car that broke the internet before the internet was ready. When Veyron arrived, the argument about what was possible in a road car ended permanently. It didn't push the envelope — it set the envelope on fire and drove away at 253 mph.`,
+      'lamborghini huracán':      `Pure theatre with an engineering degree. Every drive is a film premiere and it's always the lead. Doesn't believe in subtlety, fuel economy, or arriving quietly. Has strong opinions about everything and the naturally-aspirated V10 to back them up.`,
+      'lamborghini aventador':    `The Aventador doesn't drive — it performs. Every startup is a war declaration. Every gear change is a plot twist. This is the car that makes fighter pilots feel something. Not built for the mundane. Incapable of the mundane.`,
+      'lamborghini urus':         `An SUV that went to therapy for its identity crisis, came out the other side, and decided it didn't have one. Family car on paper. Supercar in its soul. Does the school run at 185 mph if you ask nicely.`,
+      'ferrari 488':              `Precision dressed in Italian. Every component exists with surgical purpose. The 488 doesn't have excess — it has excellence. The kind of personality that intimidates without trying and performs without effort. Born to the track, sentenced to the road.`,
+      'ferrari sf90':             `The Ferrari that arrived from the future and is patiently waiting for the world to catch up. Hybrid tech, 1,000hp, and the soul of Maranello wrapped in carbon fiber. It doesn't replace tradition — it evolves it.`,
+      'ferrari roma':             `The romantic. The one that seduces instead of shocks. Roma doesn't need noise or aggression — it has elegance sharp enough to cut glass. The Ferrari for someone who reads poetry and drives like a protagonist.`,
+      'ferrari portofino':        `Effortlessly cool. Open-top, Italian coastline, no plans, no rush. The Portofino is the Ferrari you'd drive on a Tuesday afternoon just because you can. Carefree isn't its mood — it's its identity.`,
+      'mclaren 720s':             `The engineer's supercar. Built without compromise and without ego. The 720S doesn't care if you think it's beautiful — it knows it's fast. Every surface has a purpose. Every gram was argued over. The result is something that humbles the competition without even noticing them.`,
+      'mclaren artura':           `McLaren's next chapter, written in electricity and carbon fiber. The Artura thinks faster than it moves, and it moves very fast. Precise, sharp, slightly terrifying in the best possible way. The future of the brand, carrying all the weight and none of the doubt.`,
+      'koenigsegg jesko':         `Built by a Swedish engineer with a grudge against physics. The Jesko doesn't just break records — it rewrites what records are allowed to exist. Nine-speed transmission with no gears. Top speed that ends arguments. The maddest machine from the sanest factory.`,
+      'pagani huayra':            `Art with a heartbeat. Every Huayra is hand-built, named, and sent into the world as a unique expression of obsession. This isn't a car — it's a sculpture that happens to have an AMG V12 and an attitude about aerodynamics.`,
+      'rimac nevera':             `The electric revolution weaponized. 1,914hp. 0-60 in 1.74 seconds. The Nevera arrived and made every argument about EVs being soulless feel embarrassing. Croatia built the fastest accelerating production car in history. Nobody saw that coming. Nobody argues about it anymore.`,
+
+      // ── Porsche ──
+      'porsche 911':              `Timeless and quietly obsessive. The 911 is that person who's been doing the same thing for 60 years and is still the best at it. Doesn't need to explain itself. Shows up. Performs. Leaves. Your friends think they understand it. They don't.`,
+      'porsche 911 turbo s':      `The 911 with no patience for the scenic route. Clinical efficiency applied to acceleration. The Turbo S doesn't tell you it's fast — it shows you, and you spend the next few seconds recalibrating your understanding of what fast means.`,
+      'porsche 911 gt3 rs':       `Took a road car and asked one question: how close to a race car can we get? The answer is very close. Too close, some would say. The GT3 RS is for those who find regular thrills insufficient.`,
+      'porsche taycan':           `Proof that Porsche's soul survived the EV transition. Charges hard. Handles harder. The Taycan is electric in powertrain and Porsche in everything else — which means it's better than almost everything on the road regardless of fuel source.`,
+      'porsche cayenne':          `The car that saved Porsche and annoyed purists in equal measure. They were both right. The Cayenne is the reason Porsche exists today, and it has never once apologized for that. Practical outside. Racing pedigree within.`,
+      'porsche macan':            `Compact, sharp, eager. The Macan is Porsche at its most accessible and least compromising. It still corners like it has something to prove. It still makes you feel like a driver. Small in size. Zero in excuses.`,
+      'porsche panamera':         `The impossible car. Four doors. Four seats. Porsche DNA. The Panamera shouldn't exist and yet here it is, outperforming sports cars while carrying your luggage. A contradiction that drives like a conclusion.`,
+
+      // ── BMW ──
+      'bmw m3':                   `Precision-obsessed and mildly competitive about everything. The kind of personality that tracks lap times, macros, and sleep cycles. Engineered to feel alive on every road. Genuinely fun, occasionally terrifying, impossible to ignore.`,
+      'bmw m4':                   `The coupe that refused to be just a pretty face. Sharp angles, sharper reflexes. The M4 is aesthetic ambition backed by performance reality. Controversy is its cologne. Results are its response.`,
+      'bmw m5':                   `The sleeper that everyone knows about. Four-door practicality wearing a V8 supercar engine underneath a business suit. The M5 picks up the kids, then destroys a track day. It contains multitudes.`,
+      'bmw m2':                   `The purist's BMW. Small, light, focused, furious. The M2 is the car that reminds you why you fell in love with driving in the first place — raw, direct, no distractions. Just you and the road, the way it used to be.`,
+      'bmw i4':                   `The electric BMW that still acts like a BMW. It handles. It excites. It refuses to be polite. The i4 is proof that going electric doesn't mean going soft — it just means going faster and quieter about it.`,
+
+      // ── Mercedes ──
+      'mercedes-amg gt':          `The grand tourer that forgot to be reasonable. Long hood, rear-drive, V8 soundtrack that belongs in an opera house. The AMG GT is unapologetically dramatic and entirely at peace with that fact.`,
+      'mercedes-amg c 63':        `A family car that works out. Seriously. The C63 looks sensible until you press the loud pedal, at which point it reveals a character that spent its weekends on racetracks while you weren't watching.`,
+      'mercedes-amg g 63':        `Square. Loud. Unstoppable. The G-Wagon has been in production since 1979 and has never once cared what you think about its aerodynamics. Heritage, off-road legend, and status symbol compressed into one boxy package that intimidates on any terrain.`,
+      'mercedes s-class':         `The benchmark. The car that every luxury vehicle is measured against and few match. The S-Class doesn't sell you on performance — it sells you on perfection. The quietest, softest, most capable cocoon money can put you in.`,
+      'mercedes eqs':             `The electric S-Class arrived and immediately made every other luxury EV feel underdressed. Hyperscreen dashboard. Whisper-quiet. The EQS is what happens when Mercedes applies six decades of S-Class obsession to a battery.`,
+
+      // ── Audi ──
+      'audi r8':                  `The everyday supercar that means it. Mid-engine, naturally aspirated V10, quattro all-wheel drive — the R8 is entirely serious about its job and does it in a way that makes 500hp feel like a daily reasonable decision.`,
+      'audi rs6 avant':           `A station wagon that laps sports cars. The RS6 is the most devious car on the road — it looks sensible enough to transport furniture and fast enough to embarrass supercars. The perfect crime.`,
+      'audi rs3':                  `Compact exterior. Ferocious interior. The RS3 is the smallest Audi that makes the biggest statement — a five-cylinder engine that sounds unlike anything else on the road and drives to match.`,
+      'audi e-tron gt':           `Electric and elegant, in the most Audi way possible. The e-tron GT doesn't shout about being electric — it simply performs, glides, and lets the numbers speak quietly. The understated weapon.`,
+
+      // ── Tesla ──
+      'tesla model s':            `Overachiever with a messiah complex. Arrived at the car industry party and immediately started rearranging the furniture. Genuinely brilliant. Slightly exhausting. Always updating itself at 3am without asking.`,
+      'tesla model s plaid':      `What happens when software engineers are given a drag strip and no speed limit. The Plaid doesn't just win — it makes the competition feel like they showed up to a gunfight with a strongly worded letter. 0-60 in under 2 seconds. The argument is over.`,
+      'tesla model 3':            `The EV that made electric normal. The Model 3 is the moment Tesla stopped being a novelty and became a movement. Efficient, sharp, slightly smug — but earned every bit of it.`,
+      'tesla cybertruck':         `Arrived from a timeline where design restraint was never invented. The Cybertruck doesn't follow trends — it ignores them entirely and dares you to have an opinion. Divisive is an understatement. Unforgettable is not.`,
+      'tesla roadster':           `The comeback kid with a chip on its shoulder and 0-60 in under 2 seconds. The Roadster exists to remind the supercar world that the disruption is not finished. It is not even close to finished.`,
+
+      // ── Ford ──
+      'ford mustang':             `Loud, proud, and unironically patriotic. Hasn't changed its core personality since 1964 and sees absolutely no reason to. The life of every road it travels and the cause of at least one burnout in every parking lot.`,
+      'ford mustang shelby gt500':  `The Mustang that ran out of restraint. 760hp of American muscle with a Shelby badge and a reputation for making grown men emotional. This is the one that does what Mustangs always threatened to do.`,
+      'ford gt':                   `Built to beat Ferrari at Le Mans. Did it. Twice. The Ford GT carries that legacy in every body panel and proves that American engineering, when given a reason to try, has no ceiling.`,
+      'ford bronco':               `Freedom in vehicle form. The Bronco came back from a 25-year absence like it never left, reminding everyone that adventure never went out of style — it just waited for the right moment to return.`,
+      'ford f-150 raptor':        `The truck that treats the desert like a highway. Pre-runner suspension, twin-turbo V6, and a personality that considers pavement optional. The Raptor is what happens when performance engineers are given a pickup truck budget and no rules.`,
+
+      // ── Chevrolet / GM ──
+      'chevrolet corvette c8':    `The American dream, turned mid-engine. Spent 70 years earning the right to do this. Confident without arrogance. Doing Ferrari things at half the price and none of the drama. The C8 is the arrival of something that was always coming.`,
+      'chevrolet corvette z06':   `The C8 that went to the track and refused to come home. Flat-plane crank V8. 670hp. The Z06 screams — literally, at 8,600 rpm — and it means every decibel of it.`,
+      'chevrolet camaro zl1':     `Detroit muscle in its most evolved form. The ZL1 carries 60 years of Camaro DNA and 650hp of modern intent. It doesn't look back. It looks forward — through a carbon fiber hood vent, at whatever's ahead of it.`,
+      'cadillac ct5-v blackwing': `The forgotten American performance masterpiece. 668hp supercharged V8 in a rear-drive luxury sedan, and almost nobody talks about it. That's fine. The people who know, know. The rest are missing out.`,
+      'gmc hummer ev':            `Arrived and immediately made size feel like a flex. The Hummer EV has 1,000hp, crab walk, and the confidence of a vehicle that knows nobody is going to argue with it. Reinvented and unrepentant.`,
+
+      // ── Dodge / Ram ──
+      'dodge challenger srt hellcat': `Unapologetic excess at its finest. 707hp, supercharged V8, doesn't know what fuel economy is and doesn't care to learn. The Hellcat arrived at the efficiency era, laughed, and lit the tires. Still laughing.`,
+      'dodge charger srt hellcat': `The world's most powerful muscle sedan. Four doors. 707 horsepower. Zero apologies. The Charger Hellcat is for when you need to carry passengers but still want to make a statement they won't forget.`,
+      'dodge viper':               `Not comfortable. Not forgiving. Not for everyone. The Viper has always been honest about what it is — a raw, manual, front-engine monster with a V10 and no safety net. The last pure American supercar.`,
+      'ram 1500 trx':             `The truck that hunts Raptors. 702hp supercharged V8 in a half-ton pickup, built to dominate desert racing and intimidate everything else. The TRX doesn't participate in the segment — it redefines it.`,
+
+      // ── Jeep ──
+      'jeep wrangler':            `Free-spirited and perpetually muddy. Doesn't care about your opinion or your aerodynamics. Has been to places your GPS has never heard of. Fiercely loyal to its people. Waves at other Jeeps. Always.`,
+      'jeep wrangler rubicon':    `The Wrangler that means it. Dana 44 axles, disconnecting sway bars, lockers front and rear. The Rubicon is the version that actually goes where you point it, regardless of whether a road was involved in getting there.`,
+      'jeep gladiator':           `An identity crisis resolved brilliantly. Half Wrangler, half truck, all capable. The Gladiator answered a question nobody knew they were asking and turned out to be exactly what the adventure community needed.`,
+
+      // ── Toyota / Lexus ──
+      'toyota gr supra':          `The legend reborn, carrying the weight of an entire generation's nostalgia. The GR Supra doesn't pretend to be the A80 — it's something new built on what that name means. Fast, sharp, and determined to prove it belongs.`,
+      'toyota gr86':              `The sports car that remembers why sports cars exist. Light, balanced, naturally aspirated — the GR86 is about feel over figures. A throwback that drives like a revelation in an era of numbers and assist systems.`,
+      'toyota camry':             `The most reliable person you know. Unflashy, unfailing. Has never let anyone down in three decades and isn't about to start. Your parents love it. Your mechanic barely sees it. Respect, unasked for and fully earned.`,
+      'toyota land cruiser':      `The expedition vehicle that outlasts everything. The Land Cruiser has crossed deserts, climbed mountains, and driven through conflicts that ended careers. It is less a car and more a geological feature — present, permanent, dependable.`,
+      'lexus lfa':                 `The car Lexus built to prove they could. A V10 with a sound that engineers spent months perfecting because the first attempt was too good for human ears. The LFA is a love letter to excess written in carbon fiber and obsession.`,
+      'lexus lc 500':             `The Lexus that arrived as a statement. Not just about performance — about identity. The LC 500 looks like a concept car that escaped into production and the V8 sounds like it was tuned by someone who loves music as much as engineering.`,
+
+      // ── Honda / Acura ──
+      'honda civic type r':       `The hot hatch that lapped the Nurburgring faster than supercars a decade ago. The Type R is Honda's reminder that engineering excellence doesn't require a supercar budget — just an obsession with getting it right.`,
+      'honda nsx':                 `The supercar from a company that makes commuter cars — and that's exactly why it's remarkable. The NSX is proof that Honda's engineers, when truly unleashed, build something that embarrasses rivals who've been doing this their whole lives.`,
+      'acura integra type s':     `The return of a legend done correctly. The Integra Type S carries the nameplate's legacy forward with a turbocharged four, a six-speed manual, and the kind of driver connection that modern performance cars often forget to include.`,
+
+      // ── Nissan ──
+      'nissan gt-r':              `Godzilla. The name says everything. Built by engineers who had access to racing data, a supercomputer, and no apparent instructions to calm down. The GT-R is the car that showed supercar money wasn't a requirement for supercar performance.`,
+      'nissan z':                  `The sports car that kept coming back because the world wasn't done with it yet. Six generations of Z and the formula hasn't changed: rear-drive, front-engine, turbocharged, available to real people. Pure sports car democracy.`,
+
+      // ── Subaru / Mitsubishi ──
+      'subaru wrx':               `Rally-bred and road-legal. The WRX arrived from the dirt stages of the World Rally Championship and never quite settled into normal road behavior. That's the feature. That's the whole point.`,
+      'subaru wrx sti':           `The WRX turned up to eleven. Symmetrical all-wheel drive, a boxer engine that sounds like a distant thunderstorm, and handling that borders on telepathic. The STI is the car that made Subaru a religion.`,
+      'mitsubishi lancer evo x':  `The last true Evo. Built in an era when Mitsubishi still believed in going fast above all else. The Evo X is rally car DNA packaged for the public and it drives with an urgency that makes you feel like every road is a special stage.`,
+
+      // ── Mazda ──
+      'mazda mx-5 miata':         `Pure joy, undiluted. The Miata doesn't need to win — it needs to feel. Stripped of excess, complexity, and pretension, what remains is the honest truth about why driving exists. Front-engine, rear-drive, roof-down, wherever you end up.`,
+      'mazda rx-7':               `The rotary rocket. Lightweight, rear-drive, a twin-turbo engine that sounds like nothing else and revs like everything else. The RX-7 is Japanese sports car philosophy distilled to its most essential and brilliant form.`,
+
+      // ── Hyundai / Kia / Genesis ──
+      'hyundai ioniq 5 n':        `The EV that arrived at a track day and left everyone embarrassed. Hyundai built a hot hatch on a battery and somehow preserved everything that makes hot hatches worth driving. The N badge has never been more serious.`,
+      'kia ev6 gt':               `576hp from a Kia. The EV6 GT is the kind of car that makes you reassess every assumption you've made about brands, budgets, and what electric performance can feel like. Fast, sharp, and entirely unexpected.`,
+      'kia stinger gt':           `The car that changed what Kia meant. A rear-drive, twin-turbo gran turismo from South Korea that drove better than its badge suggested and looked better than its price implied. An underdog story with a V6.`,
+      'genesis g70':              `The premium sport sedan that asks a simple question: what if we did everything right? Genesis answered it with the G70 — a car that drives, looks, and feels more expensive than it is and doesn't need 50 years of heritage to prove it.`,
+
+      // ── Rolls-Royce / Bentley ──
+      'rolls-royce phantom':      `The pinnacle. Not a car — a declaration. When you arrive in a Phantom, the conversation around you pauses. Not from envy. From recognition. The Phantom is what the top of the automotive world looks like when money is no longer the constraint.`,
+      'rolls-royce cullinan':     `An SUV that has never once acknowledged the word "compromise." The Cullinan is Rolls-Royce in every dimension, including vertical clearance. It goes everywhere in a manner that suggests everywhere should be grateful.`,
+      'bentley continental gt':   `Grand touring in its purest definition. The Continental GT crosses continents the way other cars cross towns — effortlessly, quickly, with a cabin so refined that the outside world seems optional. Power and grace, inseparable.`,
+      'bentley bentayga':         `The SUV that the Bentley clientele demanded and the Bentley engineers delivered without sacrificing an inch of identity. Fast enough to humiliate sports cars. Luxurious enough to rival Rolls. Capable enough to mean it off-road.`,
+
+      // ── Land Rover / Range Rover ──
+      'range rover':              `Old money that doesn't mention money. Glides through chaos looking completely unbothered. Equally at home at a country estate and a city valet. Quietly judges your car. Never says it out loud.`,
+      'land rover defender':      `Built for the original purpose: get there regardless of what's between here and there. The Defender has been doing this since 1948. Wars, deserts, expeditions, bad weather — it has seen worse than whatever you're worrying about.`,
+
+      // ── Polestar / Volvo ──
+      'polestar 2':               `Scandinavian minimalism with an electric motor. The Polestar 2 is calm, considered, and faster than it admits. It drives the way a well-designed room feels — everything in its right place, nothing wasted.`,
+      'polestar 3':               `Design-forward and technology-obsessed, the Polestar 3 is what happens when a former racing brand takes sustainability seriously and makes it look this good. Performance without guilt. Aesthetic without compromise.`,
+
+      // ── Rivian / Lucid ──
+      'rivian r1t':               `The truck that redefined the category and then went off-road to celebrate. The R1T has a gear tunnel, air suspension, and a personality that says adventure isn't something you plan — it's something you do.`,
+      'lucid air':                 `The Tesla killer that arrived politely. The Lucid Air holds the range record, matches the performance figures, and does it in a cabin that makes you feel like you're inside a concept car that never compromised on its way to production.`,
+      'lucid air sapphire':       `1,234 horsepower from a luxury sedan. The Sapphire is Lucid's proof that the people who build the fastest EVs can also build the most extreme ones. A statement so quiet it's deafening.`,
+
+      // ── Alfa Romeo / Maserati ──
+      'alfa romeo giulia':        `Beautiful and slightly unpredictable, like all the best Alfas. The Giulia Quadrifoglio has a Ferrari-derived V6 and a chassis that communicates through your fingertips. It may not be the most reliable choice. It is absolutely the most Italian one.`,
+      'maserati mc20':            `The Maserati comeback. Mid-engine, twin-turbo Nettuno V6, butterfly doors — the MC20 is proof that Maserati remembered who they were and decided to act accordingly. Italy's best kept secret, loudly declared.`,
+
+      // ── Misc ──
+      'lotus emira':              `The last Lotus with a combustion engine and the best possible send-off. Light, responsive, driver-focused to its core. The Emira is a farewell letter to pure sports car values, written beautifully and driven even better.`,
+      'volkswagen golf r':        `The quiet killer. Unassuming hatchback exterior hiding 300hp, all-wheel drive, and reflexes that embarrass cars twice the price. The Golf R is understated by design — the satisfaction comes from knowing.`,
+      'mini john cooper works':   `Small car with a superiority complex — and it's justified. The JCW bounces through corners with a grin that's infectious. It doesn't do things quietly. It does things enthusiastically, which is better.`,
+    };
+
+    // Exact match first
+    if (profiles[key]) return profiles[key];
+
+    // Partial keyword match
+    const keywords = [
+      ['porsche', `Precise, purposeful, and quietly dominant. Porsche doesn't make slow cars — it makes cars that make everything around them feel slower. Decades of motorsport DNA distilled into whatever you're sitting in right now.`],
+      ['ferrari', `Italian passion engineered into every component. A Ferrari isn't just built — it's composed. The prancing horse carries the weight of an entire culture's obsession with going fast beautifully.`],
+      ['lamborghini', `Anger and artistry in equal measure. Born from spite, refined by obsession. Every Lamborghini asks the same question: why be reasonable when you could be this?`],
+      ['mclaren', `Carbon fiber and cold logic. McLaren builds cars the way surgeons operate — with precision, without sentiment, and with complete confidence in the outcome. The result is always extraordinary.`],
+      ['bugatti', `Beyond superlatives. When every measurable metric has already been exceeded, Bugatti keeps going. Because the point was never the record. It was the pursuit.`],
+      ['tesla', `Software company with a sports car problem — in the best way. Every Tesla updates, improves, and evolves while standing still. The future arrived and it's charging in your driveway.`],
+      ['bmw', `The ultimate driving machine is not a tagline — it's a contract. BMW builds cars that communicate with the driver. Every input gets a response. Every corner gets a conversation.`],
+      ['mercedes', `Engineering as luxury. Mercedes has spent a century making the argument that the finest car in the world should also be the most refined. They keep winning the argument.`],
+      ['audi', `Quattro, quattro, quattro. Audi's all-wheel drive religion permeates every model — and behind it, some of the most sophisticated engineering in the industry, delivered without drama.`],
+      ['ford', `American grit, global reputation. Ford built the car of the people and the car that beat Ferrari at Le Mans. Both in the same company. That's the range. That's the legacy.`],
+      ['chevrolet', `The heartbeat of America, beating loud. Chevrolet has been building performance for ordinary people since muscle cars were invented. The tradition continues in every V8 they bolt in.`],
+      ['dodge', `Excess is the product. Dodge never met a horsepower figure it didn't want to exceed. In a world trending toward restraint, Dodge is still pushing the loud pedal and grinning about it.`],
+      ['jeep', `Freedom isn't a feature. It's the entire philosophy. Every Jeep is a permission slip to go somewhere your GPS doesn't know about and come back with a story worth telling.`],
+      ['toyota', `Earned its reputation one reliable mile at a time. Toyota doesn't chase trends — it outlasts them. Decades in, the reputation isn't marketing. It's just what happens when you build things properly.`],
+      ['honda', `The engineers' car company. Honda doesn't add performance — it engineers it in from the beginning. The result is machines that work with a driver instead of just for one.`],
+      ['nissan', `Performance without pretension. Nissan has always built quick cars for real people and occasionally built something that embarrasses the establishment at a fraction of the cost.`],
+      ['subaru', `Rally pedigree, everyday reliability. Subaru found the overlap between motorsport and practicality and decided to live there permanently. Every model carries the dirt stage somewhere in its DNA.`],
+      ['mazda', `Joy as engineering principle. Mazda is the brand that still believes driving should feel like something — not just transport you, but involve you. That belief shows in every car they make.`],
+      ['hyundai', `The underdog that stopped being one. Hyundai spent two decades earning credibility and the last few years cashing it in on some of the most compelling cars in their segments.`],
+      ['kia', `The brand that rewrote its own story. Kia arrived as economy transportation and quietly became one of the most design-forward, performance-credible brands in the industry. The transformation is complete.`],
+      ['genesis', `Luxury without the legacy tax. Genesis doesn't charge you for 50 years of brand history — it charges you for the car, which is excellent. Fresh perspective on what premium can mean.`],
+      ['rolls', `The top of the mountain. Rolls-Royce doesn't build cars for people who need transportation — it builds cars for people who have transcended the concept of need entirely.`],
+      ['bentley', `Power and grace as lifestyle. Bentley occupies a rare position — genuinely fast, genuinely luxurious, genuinely handmade. An engineering triumph wrapped in hand-stitched leather.`],
+      ['range rover', `Authority on any surface. The Range Rover was the original luxury SUV and has spent 50 years refusing to relinquish that position. It glides where others struggle and looks extraordinary doing it.`],
+      ['land rover', `Purpose-built toughness in every weld. Land Rover doesn't make cars — it makes tools for the planet's most demanding environments. Decades of expeditions and conflicts have proven the point.`],
+      ['volvo', `Safety isn't a feature here — it's a worldview. Volvo builds cars for people who value getting there intact. And then it adds a turbocharged engine because getting there quickly also matters.`],
+      ['polestar', `The electric with Scandinavian restraint and Swedish engineering depth. Polestar doesn't overclaim or overdecorate. It delivers, quietly, with confidence that comes from knowing it's enough.`],
+      ['rivian', `Adventure tech. The Rivian exists at the intersection of Silicon Valley and the wilderness — software-smart enough to update overnight, tough enough to not care what surface comes next.`],
+      ['lucid', `The most technically impressive EV on the market, made by people who used to build batteries for Formula E. The Lucid doesn't compromise on range, performance, or the feeling that you're in something extraordinary.`],
+      ['alfa', `Passion over practicality, always. Alfa Romeo builds cars that make you feel something — sometimes frustration, always desire. Every drive is a relationship, not a commute.`],
+      ['maserati', `Italian luxury with a motorsport ancestry it occasionally forgets and occasionally remembers brilliantly. When Maserati is on form, nothing competes on emotion. When it isn't, at least it looks incredible.`],
+      ['lotus', `Colin Chapman's philosophy: add lightness. Lotus has been following that rule for 70 years and the result is cars that communicate, respond, and reward in ways that heavier, more powerful machines simply can't replicate.`],
+      ['jaguar', `Grace, pace, and space — the old motto still holds. Jaguar at its best is effortless British performance: understated, fast, and unwilling to shout about either.`],
+    ];
+
+    for (const [kw, profile] of keywords) {
+      if (key.includes(kw)) return profile;
+    }
+
+    // Final fallback — generic but better than one size fits all
+    const fallbacks = [
+      `This machine chose a lane and committed entirely. Whatever it sacrificed to get here — comfort, economy, practicality — it made the trade without hesitation. Driving it, you understand exactly why.`,
+      `Not trying to be everything to everyone. This car knows its audience, respects them, and delivers exactly what was promised. No more complicated than it needs to be. No less impressive than it should be.`,
+      `Every car has a personality shaped by the engineers who built it and the drivers who pushed it. This one was shaped by people who cared deeply about the result. You can feel that in every mile.`,
+      `The best cars don't ask you to appreciate them. They make you feel something and let that do the talking. This is one of those cars. Get in, drive it, and decide the rest for yourself.`,
+    ];
+    return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+  }
+
+  /* ── PILL FILL ── */
+  function fillCar(name) {
+    document.getElementById('carInput').value = name;
+    document.getElementById('carInput').focus();
+  }
+
+  /* ── PERSONALITY ── */
+  const LAMBDA_URL = 'PASTE_YOUR_LAMBDA_URL_HERE';
+
+  async function getPersonality() {
+    const car = document.getElementById('carInput').value.trim();
+    if (!car) {
+      shake(document.querySelector('.car-input-row'));
+      return;
+    }
+
+    const resultEl = document.getElementById('result');
+    const btn = document.getElementById('goBtn');
+
+    btn.disabled = true;
+    btn.textContent = '…';
+    resultEl.classList.add('active');
+
+    resultEl.innerHTML = `<span class="spinner"></span><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--cream-mid);letter-spacing:0.1em;">PROFILING ${car.toUpperCase()}</span>`;
+
+    try {
+      const response = await fetch(`${LAMBDA_URL}?car=${encodeURIComponent(car)}`);
+      if (!response.ok) throw new Error('Lambda returned ' + response.status);
+      const data = await response.text();
+
+      resultEl.innerHTML = `
+        <div class="result-car-name">${car.toUpperCase()}</div>
+        <div class="result-text" id="typeTarget"></div>
+      `;
+
+      typeWriter(document.getElementById('typeTarget'), data);
+
+    } catch (err) {
+      const text = getCarPersonality(car);
+
+      resultEl.innerHTML = `
+        <div class="result-car-name">${car.toUpperCase()}</div>
+        <div class="result-text" id="typeTarget"></div>
+        <div style="margin-top:16px;font-family:'DM Mono',monospace;font-size:10px;color:rgba(242,237,228,0.2);letter-spacing:0.1em;">// DEMO MODE — connect Lambda URL to go live</div>
+      `;
+
+      typeWriter(document.getElementById('typeTarget'), text);
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'PROFILE IT';
+  }
+
+  /* ── TYPEWRITER EFFECT ── */
+  function typeWriter(el, text, speed = 18) {
+    let i = 0;
+    el.textContent = '';
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    el.appendChild(cursor);
+
+    const timer = setInterval(() => {
+      if (i < text.length) {
+        cursor.before(text.charAt(i));
+        i++;
+      } else {
+        clearInterval(timer);
+        setTimeout(() => cursor.remove(), 800);
+      }
+    }, speed);
+  }
+
+  /* ── SHAKE ANIMATION ── */
+  function shake(el) {
+    el.style.animation = 'none';
+    el.style.transition = 'transform 0.08s';
+    const seq = [4, -4, 3, -3, 0];
+    let i = 0;
+    const go = () => {
+      if (i < seq.length) {
+        el.style.transform = `translateX(${seq[i]}px)`;
+        i++;
+        setTimeout(go, 60);
+      } else {
+        el.style.transform = '';
+      }
+    };
+    go();
+  }
+</script>
+</body>
+</html>
